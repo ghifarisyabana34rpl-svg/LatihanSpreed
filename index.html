@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fresh Fruit Salad</title>
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#e11d48',
+            secondary: '#fda4af'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+  <!-- Navbar -->
+  <nav class="bg-white shadow fixed w-full z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <h1 class="text-2xl font-bold text-primary">Salad Buah Segar</h1>
+      <ul class="flex gap-6 font-medium">
+        <li><a href="#home" class="hover:text-primary">Home</a></li>
+        <li><a href="#produk" class="hover:text-primary">Produk</a></li>
+        <li><a href="#tentang" class="hover:text-primary">Tentang</a></li>
+        <li><a href="#pesan" class="hover:text-primary">Pesan</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section id="home" class="pt-32 pb-20 bg-gradient-to-r from-primary to-secondary text-white">
+    <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-10 items-center">
+      <div>
+        <h2 class="text-4xl font-extrabold mb-4">Salad Buah Fresh & Sehat</h2>
+        <p class="mb-6">Dibuat dari buah pilihan, saus creamy premium, dan tanpa pengawet.</p>
+        <a href="#pesan" class="bg-white text-primary px-6 py-3 rounded-xl font-semibold shadow hover:bg-gray-100">Pesan Sekarang</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Produk -->
+  <section id="produk" class="py-20">
+    <div class="max-w-7xl mx-auto px-6">
+      <h3 class="text-3xl font-bold text-center mb-12">Menu Kami</h3>
+      <div id="productList" class="grid md:grid-cols-3 gap-8"></div>
+    </div>
+  </section>
+
+  <!-- Tentang -->
+  <section id="tentang" class="bg-white py-20">
+    <div class="max-w-5xl mx-auto px-6 text-center">
+      <h3 class="text-3xl font-bold mb-4">Tentang Kami</h3>
+      <p class="text-gray-600">Kami adalah usaha rumahan yang fokus menyediakan salad buah berkualitas tinggi dengan harga terjangkau. Cocok untuk semua usia.</p>
+    </div>
+  </section>
+
+  <!-- Form Pesanan -->
+  <section id="pesan" class="py-20 bg-gray-100">
+    <div class="max-w-3xl mx-auto px-6">
+      <h3 class="text-3xl font-bold text-center mb-8">Form Pemesanan</h3>
+      <form id="orderForm" class="bg-white p-8 rounded-2xl shadow space-y-4">
+        <input type="text" name="nama" placeholder="Nama Lengkap" required class="w-full border rounded-lg p-3" />
+        <input type="text" name="produk" placeholder="Nama Produk" required class="w-full border rounded-lg p-3" />
+        <input type="number" name="jumlah" placeholder="Jumlah" required class="w-full border rounded-lg p-3" />
+        <textarea name="alamat" placeholder="Alamat Pengiriman" required class="w-full border rounded-lg p-3"></textarea>
+        <button type="submit" class="w-full bg-primary text-white py-3 rounded-xl font-semibold hover:opacity-90">Kirim Pesanan</button>
+        <p id="status" class="text-center text-sm mt-2"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-primary text-white py-6 text-center">
+    <p>&copy; 2026 Salad Buah Segar. All rights reserved.</p>
+  </footer>
+
+  <!-- Script Google Sheets -->
+  <script>
+    // GANTI dengan URL Google Apps Script kamu
+    const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwLXniYjH9_szU6c2jpglDbDnWD1--L3orJDPVBLAIWXeEMsRl3vne02xJslf6_l5u5BA/exec";
+
+    // Load produk
+    fetch(SHEET_API_URL)
+      .then(res => res.json())
+      .then(data => {
+        const container = document.getElementById('productList');
+        data.forEach(item => {
+          container.innerHTML += `
+            <div class="bg-white rounded-2xl shadow p-6 text-center">
+              <h4 class="text-xl font-bold mb-2">${item.nama}</h4>
+              <p class="text-gray-600 mb-4">${item.deskripsi}</p>
+              <p class="text-primary font-semibold">Rp ${item.harga}</p>
+            </div>`;
+        });
+      });
+
+    // Kirim pesanan
+    document.getElementById('orderForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      fetch(SHEET_API_URL, { method: 'POST', body: formData })
+        .then(() => document.getElementById('status').innerText = 'Pesanan berhasil dikirim!')
+        .catch(() => document.getElementById('status').innerText = 'Gagal mengirim pesanan');
+      e.target.reset();
+    });
+  </script>
+
+</body>
+</html>
